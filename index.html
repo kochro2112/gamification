@@ -1,117 +1,993 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meine Test-Webseite auf GitHub Pages</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-    }
+    <meta charset="UTF-8">
+    <!-- iOS Viewport & Safe-Area Optimierung (verhindert ungewolltes Zoomen beim Tippen) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>LifeXP – Dein Alltags-Quest-Tracker</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <!-- iOS Web-App / PWA Meta-Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LifeXP">
+    <meta name="theme-color" content="#0f172a">
 
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 1.5rem;
-    }
+    <!-- Apple Touch Icon & Favicon via Inline-SVG Data-URI -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M90 36l16.5 33.4 36.9 5.4-26.7 26 6.3 36.7L90 120.2l-33 17.3 6.3-36.7-26.7-26 36.9-5.4z' fill='%23fbbf24'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M32 12l6 12.2 13.4 2-9.7 9.5 2.3 13.3L32 42.7 20 49l2.3-13.3-9.7-9.5 13.4-2z' fill='%23fbbf24'/%3E%3C/svg%3E">
 
-    .card {
-      background-color: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 2.5rem;
-      max-width: 480px;
-      width: 100%;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-    }
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    .badge {
-      display: inline-block;
-      background-color: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 0.3rem 0.75rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-    }
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 
-    h1 {
-      font-size: 1.75rem;
-      line-height: 1.25;
-      margin-bottom: 0.75rem;
-    }
+    <!-- Minimalistisches Custom CSS für iOS Safe-Areas & Animationen -->
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
 
-    p {
-      color: var(--muted);
-      line-height: 1.6;
-      margin-bottom: 1.5rem;
-    }
+        /* iOS Notch & Home-Indicator Abstände */
+        .safe-pt {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+        .safe-pb {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
 
-    button {
-      background-color: var(--accent);
-      color: #082f49;
-      border: none;
-      border-radius: 10px;
-      padding: 0.75rem 1.25rem;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.1s ease;
-    }
+        /* Schwebender XP-Pop Effekt beim Klick */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.9); }
+            50% { opacity: 1; transform: translateY(-28px) scale(1.15); }
+            100% { opacity: 0; transform: translateY(-52px) scale(1); }
+        }
+        .xp-floater {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-weight: 800;
+            animation: floatUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
 
-    button:hover {
-      background-color: var(--accent-hover);
-      color: #ffffff;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .counter {
-      margin-top: 1rem;
-      font-size: 0.95rem;
-      color: var(--text);
-    }
-  </style>
+        /* Sanftes Pulsieren bei Level-Up */
+        @keyframes levelPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .level-up-anim {
+            animation: levelPulse 0.5s ease-in-out 2;
+        }
+    </style>
 </head>
-<body>
-  <main class="card">
-    <span class="badge">GitHub Pages Test</span>
-    <h1>Es funktioniert!</h1>
-    <p>
-      Wenn du diese Seite im Browser siehst, läuft dein Hosting über GitHub Pages.
-      Du kannst diesen Text und das Styling jetzt nach Belieben anpassen.
-    </p>
-    <button id="clickBtn" type="button">Klick mich</button>
-    <div class="counter" id="counterText">Klicks: 0</div>
-  </main>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
-  <script>
-    let count = 0;
-    const btn = document.getElementById("clickBtn");
-    const counterText = document.getElementById("counterText");
+    <!-- ==================== HEADER DASHBOARD ==================== -->
+    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 safe-pt px-4 pb-4 shadow-lg">
+        <div class="max-w-lg mx-auto">
+            <!-- Obere Zeile: Titel, Undo & Einstellungen -->
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-500/20">
+                        <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-lg tracking-tight text-white">LifeXP</span>
+                </div>
 
-    btn.addEventListener("click", () => {
-      count += 1;
-      counterText.textContent = `Klicks: ${count}`;
-    });
-  </script>
+                <div class="flex items-center gap-2">
+                    <!-- Undo Button (nur aktiv, wenn eine Aktion rückgängig gemacht werden kann) -->
+                    <button id="undoBtn" onclick="undoLastAction()" disabled
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700/80 hover:bg-slate-700 active:scale-95 transition disabled:opacity-35 disabled:pointer-events-none"
+                        title="Letzte Aktion rückgängig machen">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                        </svg>
+                        <span>Undo</span>
+                    </button>
+
+                    <!-- Einstellungen / Backup Button -->
+                    <button onclick="openSettingsModal()"
+                        class="p-2.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700/80 hover:bg-slate-700 active:scale-95 transition"
+                        aria-label="Einstellungen und Backup">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- XP & Level Karte -->
+            <div id="statsCard" class="bg-gradient-to-br from-slate-800/90 to-slate-900 rounded-2xl p-4 border border-slate-700/70 shadow-inner">
+                <div class="flex items-end justify-between mb-2">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Verfügbares Guthaben</p>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="currentXpDisplay" class="text-3xl font-extrabold text-white tracking-tight">0</span>
+                            <span class="text-sm font-bold text-indigo-400">XP</span>
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <span id="levelBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            Level 1
+                        </span>
+                        <p class="text-[11px] text-slate-400 mt-1">
+                            Gesamt: <span id="lifetimeXpDisplay" class="font-semibold text-slate-300">0</span> XP
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Level-Fortschrittsbalken (basierend auf Lifetime-XP, je 100 XP = 1 Level) -->
+                <div class="w-full bg-slate-950/90 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                    <div id="levelProgressBar" class="bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                    <span id="levelProgressText">0 / 100 XP bis Level 2</span>
+                    <span id="levelPercentText">0%</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HAUPTINHALT (TABS) ==================== -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-28">
+
+        <!-- TAB 1: QUESTS & ROUTINEN -->
+        <section id="tab-quests" class="space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-base font-bold text-white">Quests & Routinen</h1>
+                    <p class="text-xs text-slate-400">Tippe auf +XP, sobald du eine Aufgabe erledigt hast.</p>
+                </div>
+                <button onclick="openItemModal('quest')"
+                    class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold shadow-md shadow-indigo-600/25 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Neue Quest</span>
+                </button>
+            </div>
+
+            <!-- Filter-Leiste für Kategorien -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                <button onclick="setQuestFilter('Alle')" data-qfilter="Alle" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">Alle</button>
+                <button onclick="setQuestFilter('Täglich')" data-qfilter="Täglich" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition">Täglich</button>
+                <button onclick="setQuestFilter('Nebenquest')" data-qfilter="Nebenquest" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition">Nebenquest</button>
+                <button onclick="setQuestFilter('Boss')" data-qfilter="Boss" class="qfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition">Boss-Fight</button>
+            </div>
+
+            <!-- Quest-Liste Container -->
+            <div id="questsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 2: BELOHNUNGEN -->
+        <section id="tab-rewards" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-base font-bold text-white">Belohnungs-Shop</h1>
+                    <p class="text-xs text-slate-400">Löse deine gesammelten XP gegen Extras ein.</p>
+                </div>
+                <button onclick="openItemModal('reward')"
+                    class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold shadow-md shadow-indigo-600/25 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Belohnung</span>
+                </button>
+            </div>
+
+            <!-- Belohnungs-Liste Container -->
+            <div id="rewardsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 3: VERLAUF -->
+        <section id="tab-history" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-base font-bold text-white">Aktivitätsverlauf</h1>
+                    <p class="text-xs text-slate-400">Deine letzten XP-Gewinne und Belohnungen.</p>
+                </div>
+                <button onclick="confirmClearHistory()"
+                    class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700/70 transition">
+                    Protokoll leeren
+                </button>
+            </div>
+
+            <!-- Verlauf-Liste Container -->
+            <div id="historyList" class="space-y-2"></div>
+        </section>
+
+    </main>
+
+    <!-- ==================== UNTERE TAB-NAVIGATION ==================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 safe-pb px-2 pt-2">
+        <div class="max-w-lg mx-auto grid grid-cols-3 gap-1">
+            <button onclick="switchTab('quests')" id="nav-quests"
+                class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-indigo-400 bg-indigo-500/10 font-semibold transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-[11px]">Quests</span>
+            </button>
+
+            <button onclick="switchTab('rewards')" id="nav-rewards"
+                class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+                </svg>
+                <span class="text-[11px]">Belohnungen</span>
+            </button>
+
+            <button onclick="switchTab('history')" id="nav-history"
+                class="flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400 hover:text-slate-200 font-medium transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-[11px]">Verlauf</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL: QUEST / BELOHNUNG HINZUFÜGEN & BEARBEITEN ==================== -->
+    <div id="itemModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md p-5 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="itemModalTitle" class="text-base font-bold text-white">Neue Quest</h2>
+                <button onclick="closeItemModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="itemForm" onsubmit="saveItemForm(event)" class="space-y-4">
+                <input type="hidden" id="editItemType">
+                <input type="hidden" id="editItemId">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Bezeichnung</label>
+                    <input type="text" id="itemTitleInput" required maxlength="80" placeholder="z. B. 20 Min. Sport oder Fokus-Block"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Kategorie / Stufe</label>
+                        <select id="itemCategoryInput"
+                            class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500">
+                        </select>
+                    </div>
+
+                    <div>
+                        <label id="itemXpLabel" class="block text-xs font-semibold text-slate-300 mb-1.5">XP-Wert</label>
+                        <input type="number" id="itemXpInput" required min="1" max="10000" step="1" placeholder="25"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeItemModal()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700 transition">
+                        Abbrechen
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 shadow-md shadow-indigo-600/20 transition">
+                        Speichern
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EINSTELLUNGEN, BACKUP & RESET ==================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md p-5 shadow-2xl max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-bold text-white">Einstellungen & Datensicherung</h2>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <!-- Export / Backup -->
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                    <p class="font-semibold text-slate-200">JSON-Backup kopieren / sichern</p>
+                    <p class="text-slate-400 leading-relaxed">
+                        Da alle Daten lokal auf deinem Gerät gespeichert sind, kannst du hier deinen Stand als Text sichern, bevor du Browserdaten löschst.
+                    </p>
+                    <textarea id="backupJsonArea" rows="4" readonly
+                        class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-mono text-[11px] focus:outline-none"></textarea>
+                    <div class="flex gap-2">
+                        <button onclick="copyBackupJson()"
+                            class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+                            Backup kopieren
+                        </button>
+                        <button onclick="downloadBackupFile()"
+                            class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition">
+                            Datei (.json)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Import -->
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                    <p class="font-semibold text-slate-200">Backup wiederherstellen</p>
+                    <textarea id="importJsonArea" rows="3" placeholder="Füge hier deinen gesicherten JSON-Code ein..."
+                        class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 font-mono text-[11px] focus:outline-none focus:border-indigo-500"></textarea>
+                    <button onclick="importBackupJson()"
+                        class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+                        Daten importieren
+                    </button>
+                </div>
+
+                <!-- Reset -->
+                <div class="p-3.5 rounded-xl bg-rose-950/20 border border-rose-900/40 space-y-2">
+                    <p class="font-semibold text-rose-300">Werkseinstellungen</p>
+                    <p class="text-slate-400">Setzt XP auf 0 zurück und lädt die Standard-Beispiele neu.</p>
+                    <button id="resetTriggerBtn" onclick="toggleResetConfirm(true)"
+                        class="w-full py-2.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 font-semibold transition">
+                        Alle Daten zurücksetzen
+                    </button>
+                    <div id="resetConfirmBox" class="hidden flex gap-2 pt-1">
+                        <button onclick="executeFullReset()"
+                            class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-bold">
+                            Ja, wirklich löschen
+                        </button>
+                        <button onclick="toggleResetConfirm(false)"
+                            class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">
+                            Abbrechen
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== EIGENE TOAST / HINWEIS-BOX (ERSETZT ALERT) ==================== -->
+    <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+        <div id="toastContent" class="px-4 py-2.5 rounded-2xl bg-slate-800 border border-slate-700 text-white text-xs font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap">
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIK ==================== -->
+    <script>
+        // Speicher-Schlüssel für localStorage
+        const STORAGE_KEY = 'lifexp_tracker_data_v1';
+        const XP_PER_LEVEL = 100;
+
+        // Sinnvolle Standard-Daten beim allerersten Start
+        const DEFAULT_DATA = {
+            currentXp: 0,
+            lifetimeXp: 0,
+            quests: [
+                { id: 'q1', title: 'Küche nach dem Essen aufräumen', category: 'Täglich', xp: 10 },
+                { id: 'q2', title: '20 Min. Fokus-Block (ohne Handy)', category: 'Täglich', xp: 15 },
+                { id: 'q3', title: '15 Min. Bewegung / Spaziergang', category: 'Täglich', xp: 10 },
+                { id: 'q4', title: '30 Min. lesen oder lernen', category: 'Nebenquest', xp: 25 },
+                { id: 'q5', title: 'Aufgeschobene Aufgabe erledigen', category: 'Nebenquest', xp: 30 },
+                { id: 'q6', title: 'Boss-Etappe: Großprojekt / Papierkram', category: 'Boss', xp: 50 }
+            ],
+            rewards: [
+                { id: 'r1', title: 'Besonderer Kaffee / Lieblingssnack', tier: 'Mini-Boost', cost: 40 },
+                { id: 'r2', title: '30 Min. ungestört Zocken / Serie', tier: 'Mini-Boost', cost: 50 },
+                { id: 'r3', title: 'Lieblingsessen bestellen / Kino', tier: 'Mittel', cost: 140 },
+                { id: 'r4', title: 'Neues Buch oder Hobby-Extra', tier: 'Mittel', cost: 160 },
+                { id: 'r5', title: 'Freier Nachmittag / Ausflug', tier: 'Groß', cost: 300 }
+            ],
+            history: []
+        };
+
+        let appState = loadState();
+        let activeTab = 'quests';
+        let activeQuestFilter = 'Alle';
+        let undoSnapshot = null;
+
+        // Zustand aus localStorage laden oder mit Standardwerten initialisieren
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+                const parsed = JSON.parse(raw);
+                return {
+                    currentXp: Number(parsed.currentXp) || 0,
+                    lifetimeXp: Number(parsed.lifetimeXp) || 0,
+                    quests: Array.isArray(parsed.quests) ? parsed.quests : DEFAULT_DATA.quests,
+                    rewards: Array.isArray(parsed.rewards) ? parsed.rewards : DEFAULT_DATA.rewards,
+                    history: Array.isArray(parsed.history) ? parsed.history : []
+                };
+            } catch (e) {
+                console.error('Fehler beim Laden:', e);
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        // Zustand speichern
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('Speicher voll – bitte Verlauf leeren.', 'error');
+            }
+        }
+
+        // Snapshot für Undo sichern
+        function createUndoSnapshot() {
+            undoSnapshot = JSON.parse(JSON.stringify(appState));
+            document.getElementById('undoBtn').disabled = false;
+        }
+
+        function undoLastAction() {
+            if (!undoSnapshot) return;
+            appState = undoSnapshot;
+            undoSnapshot = null;
+            document.getElementById('undoBtn').disabled = true;
+            saveState();
+            renderAll();
+            showToast('Letzte Aktion rückgängig gemacht', 'info');
+        }
+
+        // ==================== XP & LEVEL LOGIK ====================
+
+        function completeQuest(questId, event) {
+            const quest = appState.quests.find(q => q.id === questId);
+            if (!quest) return;
+
+            createUndoSnapshot();
+
+            const oldLevel = Math.floor(appState.lifetimeXp / XP_PER_LEVEL) + 1;
+            appState.currentXp += quest.xp;
+            appState.lifetimeXp += quest.xp;
+            const newLevel = Math.floor(appState.lifetimeXp / XP_PER_LEVEL) + 1;
+
+            // Protokolleintrag hinzufügen
+            appState.history.unshift({
+                id: 'h_' + Date.now(),
+                type: 'gain',
+                title: quest.title,
+                amount: quest.xp,
+                timestamp: new Date().toISOString()
+            });
+            if (appState.history.length > 60) appState.history.pop();
+
+            saveState();
+            renderAll();
+
+            // Schwebende +XP Animation an Klickposition
+            spawnFloatingText(`+${quest.xp} XP`, event, '#34d399');
+
+            if (newLevel > oldLevel) {
+                const card = document.getElementById('statsCard');
+                card.classList.remove('level-up-anim');
+                void card.offsetWidth;
+                card.classList.add('level-up-anim');
+                showToast(`🎉 Level Up! Du bist jetzt Level ${newLevel}!`, 'success');
+            }
+        }
+
+        function redeemReward(rewardId, event) {
+            const reward = appState.rewards.find(r => r.id === rewardId);
+            if (!reward) return;
+
+            if (appState.currentXp < reward.cost) {
+                const missing = reward.cost - appState.currentXp;
+                showToast(`Dir fehlen noch ${missing} XP für diese Belohnung.`, 'info');
+                return;
+            }
+
+            createUndoSnapshot();
+
+            appState.currentXp -= reward.cost;
+            appState.history.unshift({
+                id: 'h_' + Date.now(),
+                type: 'spend',
+                title: reward.title,
+                amount: reward.cost,
+                timestamp: new Date().toISOString()
+            });
+            if (appState.history.length > 60) appState.history.pop();
+
+            saveState();
+            renderAll();
+
+            spawnFloatingText(`-${reward.cost} XP`, event, '#f472b6');
+            showToast(`🎁 Eingelöst: ${reward.title}`, 'success');
+        }
+
+        // Schwebendes Feedback (+XP / -XP)
+        function spawnFloatingText(text, event, color) {
+            const el = document.createElement('div');
+            el.className = 'xp-floater text-base';
+            el.textContent = text;
+            el.style.color = color;
+
+            let x = window.innerWidth / 2;
+            let y = window.innerHeight / 2;
+            if (event && event.clientX) {
+                x = event.clientX - 24;
+                y = event.clientY - 20;
+            } else if (event && event.currentTarget) {
+                const rect = event.currentTarget.getBoundingClientRect();
+                x = rect.left + rect.width / 2 - 24;
+                y = rect.top;
+            }
+
+            el.style.left = `${Math.max(16, Math.min(window.innerWidth - 90, x))}px`;
+            el.style.top = `${Math.max(60, y)}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 900);
+        }
+
+        // ==================== RENDERING ====================
+
+        function renderHeader() {
+            document.getElementById('currentXpDisplay').textContent = appState.currentXp;
+            document.getElementById('lifetimeXpDisplay').textContent = appState.lifetimeXp;
+
+            const level = Math.floor(appState.lifetimeXp / XP_PER_LEVEL) + 1;
+            const xpInCurrentLevel = appState.lifetimeXp % XP_PER_LEVEL;
+            const percent = Math.round((xpInCurrentLevel / XP_PER_LEVEL) * 100);
+
+            document.getElementById('levelBadge').textContent = `Level ${level}`;
+            document.getElementById('levelProgressBar').style.width = `${percent}%`;
+            document.getElementById('levelProgressText').textContent = `${xpInCurrentLevel} / ${XP_PER_LEVEL} XP bis Level ${level + 1}`;
+            document.getElementById('levelPercentText').textContent = `${percent}%`;
+        }
+
+        function getCategoryBadgeClasses(category) {
+            switch (category) {
+                case 'Täglich':
+                    return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+                case 'Nebenquest':
+                    return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                case 'Boss':
+                    return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                case 'Mini-Boost':
+                    return 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+                case 'Mittel':
+                    return 'bg-pink-500/15 text-pink-300 border-pink-500/30';
+                case 'Groß':
+                    return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                default:
+                    return 'bg-slate-700/50 text-slate-300 border-slate-600';
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderQuests() {
+            const container = document.getElementById('questsList');
+            const filtered = activeQuestFilter === 'Alle'
+                ? appState.quests
+                : appState.quests.filter(q => q.category === activeQuestFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl bg-slate-900/60 border border-dashed border-slate-800">
+                        <p class="text-sm font-medium text-slate-400">Keine Quests in dieser Kategorie.</p>
+                        <button onclick="openItemModal('quest')" class="mt-3 text-xs font-semibold text-indigo-400 hover:text-indigo-300">+ Erste Quest erstellen</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(q => `
+                <div class="bg-slate-900 border border-slate-800/90 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryBadgeClasses(q.category)}">
+                                ${escapeHtml(q.category)}
+                            </span>
+                            <div class="flex items-center gap-1 ml-auto sm:ml-0">
+                                <button onclick="openItemModal('quest', '${q.id}')" class="p-1 text-slate-500 hover:text-slate-300 rounded-lg" title="Bearbeiten">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </button>
+                                <button onclick="deleteItem('quest', '${q.id}')" class="p-1 text-slate-500 hover:text-rose-400 rounded-lg" title="Löschen">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-100 leading-snug break-words">${escapeHtml(q.title)}</p>
+                    </div>
+
+                    <button onclick="completeQuest('${q.id}', event)"
+                        class="shrink-0 min-w-[78px] py-3 px-3.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                        +${q.xp} XP
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderRewards() {
+            const container = document.getElementById('rewardsList');
+
+            if (appState.rewards.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl bg-slate-900/60 border border-dashed border-slate-800">
+                        <p class="text-sm font-medium text-slate-400">Noch keine Belohnungen angelegt.</p>
+                        <button onclick="openItemModal('reward')" class="mt-3 text-xs font-semibold text-indigo-400 hover:text-indigo-300">+ Erste Belohnung anlegen</button>
+                    </div>`;
+                return;
+            }
+
+            // Sortieren nach XP-Kosten aufsteigend
+            const sortedRewards = [...appState.rewards].sort((a, b) => a.cost - b.cost);
+
+            container.innerHTML = sortedRewards.map(r => {
+                const canAfford = appState.currentXp >= r.cost;
+                const missing = r.cost - appState.currentXp;
+                const progress = Math.min(100, Math.round((appState.currentXp / r.cost) * 100));
+
+                return `
+                <div class="bg-slate-900 border ${canAfford ? 'border-indigo-500/40' : 'border-slate-800/90'} rounded-2xl p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getCategoryBadgeClasses(r.tier)}">
+                                    ${escapeHtml(r.tier)}
+                                </span>
+                                <span class="text-xs font-bold text-indigo-300">${r.cost} XP</span>
+                                <div class="flex items-center gap-1 ml-auto">
+                                    <button onclick="openItemModal('reward', '${r.id}')" class="p-1 text-slate-500 hover:text-slate-300 rounded-lg" title="Bearbeiten">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                        </svg>
+                                    </button>
+                                    <button onclick="deleteItem('reward', '${r.id}')" class="p-1 text-slate-500 hover:text-rose-400 rounded-lg" title="Löschen">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-100 leading-snug break-words">${escapeHtml(r.title)}</p>
+                        </div>
+
+                        <button onclick="redeemReward('${r.id}', event)"
+                            class="shrink-0 min-w-[92px] py-2.5 px-3 rounded-xl font-bold text-xs transition active:scale-95 ${
+                                canAfford
+                                    ? 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-600/25 cursor-pointer'
+                                    : 'bg-slate-800/90 text-slate-400 border border-slate-700/70'
+                            }">
+                            ${canAfford ? 'Einlösen' : `-${missing} XP`}
+                        </button>
+                    </div>
+
+                    ${!canAfford ? `
+                    <div class="mt-2.5 w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
+                        <div class="bg-indigo-500/60 h-full rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+
+            if (appState.history.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl bg-slate-900/60 border border-dashed border-slate-800">
+                        <p class="text-sm font-medium text-slate-400">Noch keine Einträge im Verlauf.</p>
+                        <p class="text-xs text-slate-500 mt-1">Erledige eine Quest, um deinen ersten Eintrag zu sehen.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = appState.history.map(entry => {
+                const isGain = entry.type === 'gain';
+                const dateObj = new Date(entry.timestamp);
+                const formattedTime = dateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) +
+                    ', ' + dateObj.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+                return `
+                <div class="bg-slate-900/90 border border-slate-800/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(entry.title)}</p>
+                        <p class="text-[11px] text-slate-500">${formattedTime}</p>
+                    </div>
+                    <span class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-lg ${
+                        isGain ? 'bg-emerald-500/15 text-emerald-400' : 'bg-pink-500/15 text-pink-400'
+                    }">
+                        ${isGain ? '+' : '-'}${entry.amount} XP
+                    </span>
+                </div>`;
+            }).join('');
+        }
+
+        function renderAll() {
+            renderHeader();
+            renderQuests();
+            renderRewards();
+            renderHistory();
+        }
+
+        // ==================== NAVIGATION & FILTER ====================
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            ['quests', 'rewards', 'history'].forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                const navBtn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    navBtn.classList.remove('text-slate-400', 'font-medium');
+                    navBtn.classList.add('text-indigo-400', 'bg-indigo-500/10', 'font-semibold');
+                } else {
+                    section.classList.add('hidden');
+                    navBtn.classList.add('text-slate-400', 'font-medium');
+                    navBtn.classList.remove('text-indigo-400', 'bg-indigo-500/10', 'font-semibold');
+                }
+            });
+        }
+
+        function setQuestFilter(filterName) {
+            activeQuestFilter = filterName;
+            document.querySelectorAll('.qfilter-btn').forEach(btn => {
+                if (btn.dataset.qfilter === filterName) {
+                    btn.className = 'qfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+                } else {
+                    btn.className = 'qfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition';
+                }
+            });
+            renderQuests();
+        }
+
+        // ==================== CRUD MODAL (QUESTS & BELOHNUNGEN) ====================
+
+        function openItemModal(type, id = null) {
+            const modal = document.getElementById('itemModal');
+            const titleEl = document.getElementById('itemModalTitle');
+            const typeInput = document.getElementById('editItemType');
+            const idInput = document.getElementById('editItemId');
+            const titleInput = document.getElementById('itemTitleInput');
+            const catSelect = document.getElementById('itemCategoryInput');
+            const xpInput = document.getElementById('itemXpInput');
+            const xpLabel = document.getElementById('itemXpLabel');
+
+            typeInput.value = type;
+            idInput.value = id || '';
+
+            if (type === 'quest') {
+                catSelect.innerHTML = `
+                    <option value="Täglich">Täglich</option>
+                    <option value="Nebenquest">Nebenquest</option>
+                    <option value="Boss">Boss-Fight</option>
+                `;
+                xpLabel.textContent = 'XP-Belohnung (+)';
+                if (id) {
+                    const q = appState.quests.find(item => item.id === id);
+                    titleEl.textContent = 'Quest bearbeiten';
+                    titleInput.value = q.title;
+                    catSelect.value = q.category;
+                    xpInput.value = q.xp;
+                } else {
+                    titleEl.textContent = 'Neue Quest anlegen';
+                    titleInput.value = '';
+                    catSelect.value = 'Täglich';
+                    xpInput.value = 15;
+                }
+            } else {
+                catSelect.innerHTML = `
+                    <option value="Mini-Boost">Mini-Boost</option>
+                    <option value="Mittel">Mittel</option>
+                    <option value="Groß">Groß</option>
+                `;
+                xpLabel.textContent = 'XP-Kosten';
+                if (id) {
+                    const r = appState.rewards.find(item => item.id === id);
+                    titleEl.textContent = 'Belohnung bearbeiten';
+                    titleInput.value = r.title;
+                    catSelect.value = r.tier;
+                    xpInput.value = r.cost;
+                } else {
+                    titleEl.textContent = 'Neue Belohnung anlegen';
+                    titleInput.value = '';
+                    catSelect.value = 'Mini-Boost';
+                    xpInput.value = 50;
+                }
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => titleInput.focus(), 80);
+        }
+
+        function closeItemModal() {
+            const modal = document.getElementById('itemModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveItemForm(e) {
+            e.preventDefault();
+            const type = document.getElementById('editItemType').value;
+            const id = document.getElementById('editItemId').value;
+            const title = document.getElementById('itemTitleInput').value.trim();
+            const category = document.getElementById('itemCategoryInput').value;
+            const xpVal = Math.max(1, parseInt(document.getElementById('itemXpInput').value, 10) || 10);
+
+            if (!title) return;
+            createUndoSnapshot();
+
+            if (type === 'quest') {
+                if (id) {
+                    const idx = appState.quests.findIndex(q => q.id === id);
+                    if (idx !== -1) appState.quests[idx] = { id, title, category, xp: xpVal };
+                } else {
+                    appState.quests.push({ id: 'q_' + Date.now(), title, category, xp: xpVal });
+                }
+            } else {
+                if (id) {
+                    const idx = appState.rewards.findIndex(r => r.id === id);
+                    if (idx !== -1) appState.rewards[idx] = { id, title, tier: category, cost: xpVal };
+                } else {
+                    appState.rewards.push({ id: 'r_' + Date.now(), title, tier: category, cost: xpVal });
+                }
+            }
+
+            saveState();
+            renderAll();
+            closeItemModal();
+            showToast('Gespeichert', 'success');
+        }
+
+        function deleteItem(type, id) {
+            createUndoSnapshot();
+            if (type === 'quest') {
+                appState.quests = appState.quests.filter(q => q.id !== id);
+            } else {
+                appState.rewards = appState.rewards.filter(r => r.id !== id);
+            }
+            saveState();
+            renderAll();
+            showToast('Eintrag gelöscht (Undo verfügbar)', 'info');
+        }
+
+        function confirmClearHistory() {
+            if (appState.history.length === 0) return;
+            createUndoSnapshot();
+            appState.history = [];
+            saveState();
+            renderHistory();
+            showToast('Verlauf geleert', 'info');
+        }
+
+        // ==================== BACKUP, IMPORT & RESET ====================
+
+        function openSettingsModal() {
+            document.getElementById('backupJsonArea').value = JSON.stringify(appState);
+            document.getElementById('importJsonArea').value = '';
+            toggleResetConfirm(false);
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyBackupJson() {
+            const area = document.getElementById('backupJsonArea');
+            area.select();
+            area.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Backup in Zwischenablage kopiert!', 'success');
+            } catch (err) {
+                showToast('Bitte Text manuell markieren & kopieren.', 'info');
+            }
+        }
+
+        function downloadBackupFile() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lifexp-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJson() {
+            const raw = document.getElementById('importJsonArea').value.trim();
+            if (!raw) {
+                showToast('Bitte zuerst JSON-Daten einfügen.', 'info');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (typeof parsed.currentXp !== 'number' || !Array.isArray(parsed.quests)) {
+                    throw new Error('Ungültiges Format');
+                }
+                createUndoSnapshot();
+                appState = {
+                    currentXp: parsed.currentXp || 0,
+                    lifetimeXp: parsed.lifetimeXp || parsed.currentXp || 0,
+                    quests: parsed.quests,
+                    rewards: Array.isArray(parsed.rewards) ? parsed.rewards : [],
+                    history: Array.isArray(parsed.history) ? parsed.history : []
+                };
+                saveState();
+                renderAll();
+                closeSettingsModal();
+                showToast('Backup erfolgreich wiederhergestellt!', 'success');
+            } catch (e) {
+                showToast('Ungültiger JSON-Code – Import abgebrochen.', 'error');
+            }
+        }
+
+        function toggleResetConfirm(show) {
+            document.getElementById('resetTriggerBtn').classList.toggle('hidden', show);
+            document.getElementById('resetConfirmBox').classList.toggle('hidden', !show);
+        }
+
+        function executeFullReset() {
+            createUndoSnapshot();
+            appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveState();
+            renderAll();
+            closeSettingsModal();
+            showToast('Auf Standardwerte zurückgesetzt.', 'info');
+        }
+
+        // ==================== TOAST BENACHRICHTIGUNG ====================
+
+        let toastTimeout = null;
+        function showToast(message, type = 'info') {
+            const banner = document.getElementById('toastBanner');
+            const content = document.getElementById('toastContent');
+
+            let borderClass = 'border-slate-700';
+            if (type === 'success') borderClass = 'border-emerald-500/50 text-emerald-200';
+            if (type === 'error') borderClass = 'border-rose-500/50 text-rose-200';
+
+            content.className = `px-4 py-2.5 rounded-2xl bg-slate-900/95 backdrop-blur-md border ${borderClass} text-xs font-semibold shadow-2xl flex items-center gap-2`;
+            content.textContent = message;
+
+            banner.classList.remove('opacity-0', '-translate-y-3');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('opacity-0', '-translate-y-3');
+                banner.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        // Initialisierung beim Laden
+        renderAll();
+    </script>
 </body>
 </html>
